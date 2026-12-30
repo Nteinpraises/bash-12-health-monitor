@@ -12,3 +12,22 @@ printf 'Disk usage: %s%%\n' "$disk"
 printf 'Memory usage: %s%%\n' "$memory"
 printf 'System load: %s\n' "$load"
 printf 'Available processors: %s\n' "$cores"
+
+
+
+
+disk="${disk:-20}"
+echo "$disk"
+
+memory="${memory:-39}"
+echo "$memory"
+
+
+disk=10
+memory=10
+
+if (( disk > memory )); then
+    echo "WARN"
+else
+    echo "OK"
+fi

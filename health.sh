@@ -22,6 +22,10 @@ log_check() {
 
     printf '%s [%s] %s%s\n' "$(date '+%F %T')" "$level" "$message" "$detail" >> "$LOG_FILE"
 
+    if [[ "$quiet" == false ]]; then
+        printf ' %s %s%s\n' "$message" "$level" "$detail"
+    fi
+
     if [[ "$level" == "WARN" ]]; then
         warning=1
     fi
@@ -50,7 +54,10 @@ memory=$(free -b | awk '/^Mem:/ {printf "%.0f", $3 / $2 * 100}')
 load=$(awk '{print $1}' /proc/loadavg)
 cores=$(nproc)
 
-printf 'System health: %s (%s)\n' "$(hostname)" "$(date '+%F %R')"
+if [[ "$quiet" == false ]]; then
+    printf 'System health: %s (%s)\n' "$(hostname)" "$(date '+%F %R')"
+fi
+
 
 # for checking disk usage
 if (( disk > DISK_LIMIT )); then
@@ -59,23 +66,18 @@ else
     log_check "OK" "Disk $disk%"
 fi
 
-# for Checking memory usage
+# for checking memory usage
 if (( memory > MEM_LIMIT )); then
-    printf ' Memory   %s%%   WARN (limit %s%%)\n' "$memory" "$MEM_LIMIT"
+    log_check "WARN" "Memory $memory%" " (limit $MEM_LIMIT%)"
 else
-    printf ' Memory   %s%%   OK\n' "$memory"
+    log_check "OK" "Memory $memory%"
 fi
-          #sytemload verify
+
+# for checking system load
 if awk -v l="$load" -v n="$cores" 'BEGIN { exit !(l / n > 1.0) }'; then
-    printf ' Load     %s on %s cores   WARN (limit 1.0 per core)\n' "$load" "$cores"
+    log_check "WARN" "Load $load on $cores cores" " (limit 1.0 per core)"
 else
-    printf ' Load     %s on %s cores   OK\n' "$load" "$cores"
+    log_check "OK" "Load $load on $cores cores"
 fi
-
-
 
 exit "$warning"
-
-
-
-
